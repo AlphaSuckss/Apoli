@@ -329,6 +329,11 @@ public final class ApoliNetwork {
         send(player, dev.overgrown.apoli.network.payload.RadialMenuOpenS2C.CHANNEL, payload::write);
     }
 
+    public static void sendCarriedItem(ServerPlayer player, net.minecraft.world.item.ItemStack stack) {
+        if (!ServerPlayNetworking.canSend(player, dev.overgrown.apoli.network.payload.CarriedItemS2C.CHANNEL)) return;
+        send(player, dev.overgrown.apoli.network.payload.CarriedItemS2C.CHANNEL, new dev.overgrown.apoli.network.payload.CarriedItemS2C(stack)::write);
+    }
+
     private static void send(ServerPlayer recipient, ResourceLocation channel, java.util.function.Consumer<FriendlyByteBuf> writer) {
         if (!connected(recipient)) return;
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
