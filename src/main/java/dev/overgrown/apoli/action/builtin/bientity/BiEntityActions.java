@@ -19,6 +19,7 @@ public final class BiEntityActions {
         ActionTypes.BI_ENTITY.register(Apoli.id("aggro_at"), new AggroAtAction());
 
         ActionTypes.BI_ENTITY.register(Apoli.id("punch"), new PunchBiEntityAction());
+        ActionTypes.BI_ENTITY.register(Apoli.id("use"), new UseBiEntityAction());
         ActionTypes.BI_ENTITY.register(Apoli.id("teleport_to"), new TeleportToBiEntityAction(false));
         ActionTypes.BI_ENTITY.register(Apoli.id("swap"), new TeleportToBiEntityAction(true));
         ActionTypes.BI_ENTITY.register(Apoli.id("explode"), new ExplodeBiEntityAction());

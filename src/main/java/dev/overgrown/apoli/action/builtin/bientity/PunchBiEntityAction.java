@@ -90,7 +90,7 @@ public final class PunchBiEntityAction implements ActionType<BiEntityCtx, PunchB
         }
     }
 
-    private static void hold(LivingEntity actor, ItemStack previous, ItemStack next) {
+    public static void hold(LivingEntity actor, ItemStack previous, ItemStack next) {
         Multimap<Attribute, AttributeModifier> removed = previous.getAttributeModifiers(EquipmentSlot.MAINHAND);
         if (!removed.isEmpty()) actor.getAttributes().removeAttributeModifiers(removed);
         actor.setItemInHand(InteractionHand.MAIN_HAND, next);

@@ -95,6 +95,53 @@ public final class ApoliClient implements ClientModInitializer {
             ClientPlayNetworking.send(dev.overgrown.apoli.network.payload.PowerReleaseC2S.CHANNEL, buf);
         });
 
+        dev.overgrown.apoli.data.expr.ScreenMetrics.setSource(new dev.overgrown.apoli.data.expr.ScreenMetrics.Source() {
+            @Override
+            public boolean available() {
+                return com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread();
+            }
+
+            @Override
+            public double guiScale() {
+                return net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScale();
+            }
+
+            @Override
+            public double guiWidth() {
+                return net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScaledWidth();
+            }
+
+            @Override
+            public double guiHeight() {
+                return net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScaledHeight();
+            }
+
+            @Override
+            public double windowWidth() {
+                return net.minecraft.client.Minecraft.getInstance().getWindow().getWidth();
+            }
+
+            @Override
+            public double windowHeight() {
+                return net.minecraft.client.Minecraft.getInstance().getWindow().getHeight();
+            }
+        });
+        dev.overgrown.apoli.power.builtin.ItemOnItemHandler.setCreativeRelay((player, slot, carried, primary) -> {
+            if (!ClientPlayNetworking.canSend(dev.overgrown.apoli.network.payload.ItemOnItemC2S.CHANNEL)) return false;
+            net.minecraft.world.inventory.InventoryMenu menu = player.inventoryMenu;
+            if (slot.index < 0 || slot.index >= menu.slots.size() || menu.slots.get(slot.index) != slot) return false;
+            FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+            new dev.overgrown.apoli.network.payload.ItemOnItemC2S(slot.index, primary, carried.copy()).write(buf);
+            ClientPlayNetworking.send(dev.overgrown.apoli.network.payload.ItemOnItemC2S.CHANNEL, buf);
+            return true;
+        });
+        ClientPlayNetworking.registerGlobalReceiver(dev.overgrown.apoli.network.payload.CarriedItemS2C.CHANNEL, (mc, handler, buf, sender) -> {
+            dev.overgrown.apoli.network.payload.CarriedItemS2C payload = dev.overgrown.apoli.network.payload.CarriedItemS2C.read(buf);
+            mc.execute(() -> {
+                if (mc.player != null) mc.player.containerMenu.setCarried(payload.stack());
+            });
+        });
+
         ClientPlayNetworking.registerGlobalReceiver(CustomEffectNetworking.SyncCustomEffectsPacket.CHANNEL, (mc, listener, byteBuf, sender) -> SyncCustomEffectRegistry.sync(mc, byteBuf, sender));
 
         ClientPlayNetworking.registerGlobalReceiver(SyncPowersS2C.CHANNEL, (mc, handler, buf, sender) -> {

@@ -22,11 +22,6 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * The stand-in that runs a player's apoli:mob_ai goals. It is never added to the world: it stands where the player is,
- * sees what they see, and its path, steps and gaze are turned into the player's key presses by {@link PlayerAi}.
- * Attacks it makes are the player's own.
- */
 public final class PlayerPilot extends PathfinderMob {
     public static final EntityType<PlayerPilot> TYPE = EntityType.Builder.<PlayerPilot>of(PlayerPilot::new, MobCategory.MISC)
         .sized(0.6F, 1.8F).noSummon().noSave().clientTrackingRange(0).build("apoli:player_pilot");
@@ -44,7 +39,6 @@ public final class PlayerPilot extends PathfinderMob {
         if (getNavigation() instanceof GroundPathNavigation ground) ground.setCanFloat(true);
     }
 
-    /** Routes a player can walk, jump, climb, swim, dig and build. */
     @Override
     protected PathNavigation createNavigation(Level level) {
         return new PlayerNavigation(this, level);
@@ -59,7 +53,6 @@ public final class PlayerPilot extends PathfinderMob {
         return jumping;
     }
 
-    /** The player's own size and pose. */
     @Override
     public EntityDimensions getDimensions(Pose pose) {
         return player == null ? super.getDimensions(pose) : player.getDimensions(player.getPose());
@@ -81,7 +74,6 @@ public final class PlayerPilot extends PathfinderMob {
     @Override public double getFluidHeight(TagKey<Fluid> tag) { return player != null ? player.getFluidHeight(tag) : super.getFluidHeight(tag); }
     @Override public boolean isAlive() { return player != null && player.isAlive() && !player.isRemoved(); }
 
-    // Whoever hurt the player is who it answers (apoli:retaliate).
     @Override @Nullable public LivingEntity getLastHurtByMob() { return player != null ? player.getLastHurtByMob() : null; }
     @Override public int getLastHurtByMobTimestamp() { return player != null ? player.getLastHurtByMobTimestamp() : 0; }
 
@@ -90,7 +82,6 @@ public final class PlayerPilot extends PathfinderMob {
         return player != null && (other == player || player.isAlliedTo(other));
     }
 
-    /** Never the player itself, nor anyone they can't hurt; never_target applies as for a mob. */
     @Override
     public boolean canAttack(LivingEntity target) {
         if (player == null || target == player || !target.canBeSeenAsEnemy()) return false;
@@ -98,7 +89,6 @@ public final class PlayerPilot extends PathfinderMob {
         return !MobAiPower.neverTargets(this, target);
     }
 
-    /** As far as the player can reach: three blocks from their eyes to the target's hitbox. */
     public boolean canReach(LivingEntity target) {
         if (player == null) return false;
         net.minecraft.world.phys.AABB box = target.getBoundingBox();
@@ -109,7 +99,6 @@ public final class PlayerPilot extends PathfinderMob {
         return dx * dx + dy * dy + dz * dz < 9.0D;
     }
 
-    /** The player swings and hits, as if they had clicked. */
     @Override
     public boolean doHurtTarget(Entity target) {
         if (player == null || !player.isAlive()) return false;
@@ -118,7 +107,6 @@ public final class PlayerPilot extends PathfinderMob {
         return true;
     }
 
-    // Its own swings and sounds would go nowhere: it isn't in the world.
     @Override public void swing(InteractionHand hand) {}
     @Override public void playAmbientSound() {}
 }
